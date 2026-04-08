@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Downloader Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-effect">
+    <div class="bg-gradient bg-gradient-1"></div>
+    <div class="bg-gradient bg-gradient-2"></div>
+    <div class="noise-overlay"></div>
+  </div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">📱</div>
+        <span class="logo-text">TikTok Pro</span>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-item active" data-view="live">
+          <span class="nav-icon">🔴</span>
+          <span class="nav-label">直播监控</span>
+        </div>
+        <div class="nav-item" data-view="download">
+          <span class="nav-icon">⬇️</span>
+          <span class="nav-label">视频下载</span>
+        </div>
+        <div class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">设置</span>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main main-with-status">
+      <!-- Live Monitoring View -->
+      <div class="view active" id="view-live">
+        <div class="header">
+          <h1 class="page-title">直播监控</h1>
+          <div class="header-actions">
+            <button class="btn btn-secondary">
+              <span>⚡</span> 批量检查
+            </button>
+            <button class="btn btn-primary">
+              <span>+</span> 添加用户
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon recording">🔴</div>
+            <div class="stat-value">2</div>
+            <div class="stat-label">正在录制</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon downloaded">✅</div>
+            <div class="stat-value">128</div>
+            <div class="stat-label">今日下载</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon pending">⏳</div>
+            <div class="stat-value">5</div>
+            <div class="stat-label">等待中</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(160, 160, 176, 0.15);">👥</div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">监控用户</div>
+          </div>
+        </div>
+
+        <!-- Add User Form -->
+        <div class="add-user-form">
+          <input type="text" class="input" placeholder="输入 TikTok 用户ID 或主页链接...">
+          <select class="input" style="width: 160px;">
+            <option>录制时长: 不限</option>
+            <option>30 分钟</option>
+            <option>1 小时</option>
+            <option>2 小时</option>
+            <option>4 小时</option>
+          </select>
+          <button class="btn btn-primary">添加到监控</button>
+        </div>
+
+        <!-- Monitor List -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">监控列表</h2>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">全选</button>
+              <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">批量删除</button>
+            </div>
+          </div>
+
+          <div class="monitor-list">
+            <div class="list-header">
+              <div></div>
+              <div>用户</div>
+              <div>状态</div>
+              <div>录制时长</div>
+              <div>预计结束</div>
+              <div>操作</div>
+            </div>
+
+            <div class="list-item">
+              <div class="checkbox checked"></div>
+              <div class="user-cell">
+                <div class="avatar">小</div>
+                <div class="user-info">
+                  <span class="user-name">小红书测评</span>
+                  <span class="user-id">xiaohongshu_test</span>
+                </div>
+              </div>
+              <div>
+                <span class="status-badge live">
+                  <span class="status-dot"></span>
+                  直播中
+                </span>
+              </div>
+              <div class="duration-badge">00:45:30</div>
+              <div class="duration-badge">01:14:30</div>
+              <div class="action-btns">
+                <button class="btn-icon recording">⏹️</button>
+                <button class="btn-icon">🗑️</button>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="checkbox checked"></div>
+              <div class="user-cell">
+                <div class="avatar">科</div>
+                <div class="user-info">
+                  <span class="user-name">科技圈</span>
+                  <span class="user-id">kejiquan</span>
+                </div>
+              </div>
+              <div>
+                <span class="status-badge live">
+                  <span class="status-dot"></span>
+                  直播中
+                </span>
+              </div>
+              <div class="duration-badge">01:23:10</div>
+              <div class="duration-badge">00:36:50</div>
+              <div class="action-btns">
+                <button class="btn-icon recording">⏹️</button>
+                <button class="btn-icon">🗑️</button>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="checkbox"></div>
+              <div class="user-cell">
+                <div class="avatar">美</div>
+                <div class="user-info">
+                  <span class="user-name">美妆教程</span>
+                  <span class="user-id">beauty_tutorial</span>
+                </div>
+              </div>
+              <div>
+                <span class="status-badge offline">
+                  <span class="status-dot"></span>
+                  未开播
+                </span>
+              </div>
+              <div class="duration-badge">2 小时</div>
+              <div class="duration-badge">--:--</div>
+              <div class="action-btns">
+                <button class="btn-icon">▶️</button>
+                <button class="btn-icon">🔄</button>
+                <button class="btn-icon">🗑️</button>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="checkbox"></div>
+              <div class="user-cell">
+                <div class="avatar">游</div>
+                <div class="user-info">
+                  <span class="user-name">游戏实况</span>
+                  <span class="user-id">gaming_live</span>
+                </div>
+              </div>
+              <div>
+                <span class="status-badge offline">
+                  <span class="status-dot"></span>
+                  未开播
+                </span>
+              </div>
+              <div class="duration-badge">4 小时</div>
+              <div class="duration-badge">--:--</div>
+              <div class="action-btns">
+                <button class="btn-icon">▶️</button>
+                <button class="btn-icon">🔄</button>
+                <button class="btn-icon">🗑️</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download View -->
+      <div class="view" id="view-download">
+        <div class="header">
+          <h1 class="page-title">视频下载</h1>
+          <div class="header-actions">
+            <button class="btn btn-secondary">📂 选择保存位置</button>
+            <button class="btn btn-primary">⬇️ 批量下载</button>
+          </div>
+        </div>
+
+        <!-- Link Input -->
+        <div class="link-input-row">
+          <input type="text" class="input" placeholder="粘贴 TikTok 视频链接...">
+          <button class="btn btn-primary">解析</button>
+        </div>
+
+        <!-- Video Grid -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">我的视频库</h2>
+            <div style="display: flex; gap: 8px;">
+              <select class="settings-select" style="width: auto;">
+                <option>全部用户</option>
+                <option>小红书测评</option>
+                <option>科技圈</option>
+              </select>
+              <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">全选</button>
+              <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">批量下载</button>
+            </div>
+          </div>
+
+          <div class="video-grid">
+            <div class="video-card">
+              <div class="video-thumb">
+                <span style="font-size: 40px; opacity: 0.3;">🎬</span>
+                <span class="video-duration">01:23</span>
+              </div>
+              <div class="video-info">
+                <div class="video-title">今天给大家分享一个超级好用的技巧</div>
+                <div class="video-meta">
+                  <span>小红书测评</span>
+                  <span>2024-01-15</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="video-card">
+              <div class="video-thumb">
+                <span style="font-size: 40px; opacity: 0.3;">🎬</span>
+                <span class="video-duration">00:45</span>
+              </div>
+              <div class="video-info">
+                <div class="video-title">这个方法99%的人都不知道</div>
+                <div class="video-meta">
+                  <span>科技圈</span>
+                  <span>2024-01-14</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="video-card">
+              <div class="video-thumb">
+                <span style="font-size: 40px; opacity: 0.3;">🎬</span>
+                <span class="video-duration">02:10</span>
+              </div>
+              <div class="video-info">
+                <div class="video-title">开箱测评：最新款手机到底值不值</div>
+                <div class="video-meta">
+                  <span>科技圈</span>
+                  <span>2024-01-13</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="video-card">
+              <div class="video-thumb">
+                <span style="font-size: 40px; opacity: 0.3;">🎬</span>
+                <span class="video-duration">00:58</span>
+              </div>
+              <div class="video-info">
+                <div class="video-title">护肤步骤详解，看完就会</div>
+                <div class="video-meta">
+                  <span>美妆教程</span>
+                  <span>2024-01-12</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings View -->
+      <div class="view" id="view-settings">
+        <div class="header">
+          <h1 class="page-title">设置</h1>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="settings-title">🌐 网络设置</div>
+            <div class="settings-row">
+              <label class="settings-label">代理类型</label>
+              <select class="settings-select">
+                <option>不使用代理</option>
+                <option>HTTP 代理</option>
+                <option>SOCKS5 代理</option>
+                <option>系统代理</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">代理地址</label>
+              <input type="text" class="settings-input" placeholder="127.0.0.1:7890">
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">代理用户名（可选）</label>
+              <input type="text" class="settings-input" placeholder="留空则无需认证">
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">代理密码（可选）</label>
+              <input type="password" class="settings-input" placeholder="留空则无需认证">
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-title">⬇️ 下载设置</div>
+            <div class="settings-row">
+              <label class="settings-label">默认保存路径</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" class="settings-input" value="D:\TikTokDownloads" readonly>
+                <button class="btn btn-secondary">浏览</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">视频分辨率</label>
+              <select class="settings-select">
+                <option>原画 (1080p)</option>
+                <option>高清 (720p)</option>
+                <option>标清 (480p)</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">同时下载数</label>
+              <select class="settings-select">
+                <option>3</option>
+                <option selected>5</option>
+                <option>10</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-title">🔴 直播录制设置</div>
+            <div class="settings-row">
+              <label class="settings-label">同时录制数</label>
+              <select class="settings-select">
+                <option>1</option>
+                <option>3</option>
+                <option selected>5</option>
+                <option>10</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">录制完成后自动检查</label>
+              <select class="settings-select">
+                <option>是</option>
+                <option>否</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">空闲多久停止录制</label>
+              <select class="settings-select">
+                <option>10 分钟无互动</option>
+                <option selected>30 分钟无互动</option>
+                <option>1 小时无互动</option>
+                <option>从不停止</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-title">🔐 授权设置</div>
+            <div class="settings-row">
+              <label class="settings-label">软件状态</label>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: rgba(46, 213, 115, 0.1); border-radius: 8px; border: 1px solid rgba(46, 213, 115, 0.3);">
+                <span style="color: var(--success);">✓ 已激活</span>
+                <span style="color: var(--text-muted); font-size: 12px;">有效期至：2025-12-31</span>
+              </div>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">机器码</label>
+              <input type="text" class="settings-input" value="A1B2C3D4-E5F6-G7H8-I9J0-K1L2M3N4O5P6" readonly>
+            </div>
+            <div class="settings-row">
+              <button class="btn btn-secondary" style="width: 100%;">更换激活码</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-left">
+      <div class="connection-status">
+        <span class="status-dot green"></span>
+        <span>代理已连接</span>
+      </div>
+      <span>|</span>
+      <span>同时录制: 2/5</span>
+      <span>|</span>
+      <span>下载队列: 3</span>
+    </div>
+    <div class="status-right">
+      <span>v1.0.0</span>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
