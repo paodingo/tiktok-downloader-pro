@@ -109,6 +109,8 @@ impl RecorderManager {
                     status.duration = now - start;
                 }
             }
+            // 从 HashMap 中移除录制记录，允许用户再次开始录制
+            recordings.remove(user_id);
             Ok(())
         } else {
             Err("Not recording".to_string())
