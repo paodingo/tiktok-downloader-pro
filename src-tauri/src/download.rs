@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::path::Path;
+use futures::stream::StreamExt;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct DownloadProgress {
@@ -44,7 +45,8 @@ impl DownloadManager {
             .timeout(std::time::Duration::from_secs(300))
             .build()
             .map_err(|e| format!("Client build failed: {}", e))?;
-        let response = client
+
+        let mut response = client
             .get(url)
             .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
             .send()
@@ -57,12 +59,8 @@ impl DownloadManager {
         // 创建文件
         let mut file = tokio::fs::File::create(&file_path).await.map_err(|e| format!("Create file failed: {}", e))?;
 
-        let mut stream = response.bytes_stream();
-
-        use futures::stream::StreamExt;
-        while let Some(chunk) = stream.next().await {
-            let chunk = chunk.map_err(|e| format!("Read chunk failed: {}", e))?;
-            use tokio::io::AsyncWriteExt;
+        use tokio::io::AsyncWriteExt;
+        while let Some(chunk) = response.chunk().await.map_err(|e| format!("Read chunk failed: {}", e))? {
             file.write_all(&chunk).await.map_err(|e| format!("Write file failed: {}", e))?;
             downloaded += chunk.len() as u64;
 
@@ -100,7 +98,7 @@ pub async fn batch_download(
 
     for url in urls {
         // 解析 URL 获取视频信息
-        match crate::tiktok::TikTokParser::new().parse_video_url(&url).await {
+        match crate::tiktok::parse_video(url.clone()).await {
             Ok(video_info) => {
                 let manager = DownloadManager::new(save_path.clone());
                 match manager.download(&video_info.download_url, &video_info.video_id, &video_info.title).await {

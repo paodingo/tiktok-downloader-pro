@@ -1,0 +1,24 @@
+# Build artifacts
+src-tauri/target/
+src-tauri/gen/
+build/
+dist/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+error.log
+
+# Exe files (should be releases, not in repo)
+*.exe
+activate_tool.spec
+
+# Python
+__pycache__/
+*.pyc
