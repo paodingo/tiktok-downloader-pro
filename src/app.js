@@ -1,3 +1,262 @@
+// ============================================
+// Tauri API Integration Layer
+// ============================================
+
+// Get Tauri runtime
+const { invoke } = window.__TAURI__.core;
+
+// ============================================
+// Auth Module
+// ============================================
+
+/**
+ * Get machine code for activation
+ * @returns {Promise<string>} Machine code
+ */
+async function getMachineCode() {
+    try {
+        return await invoke('get_machine_code');
+    } catch (error) {
+        console.error('Failed to get machine code:', error);
+        throw error;
+    }
+}
+
+/**
+ * Activate with license code
+ * @param {string} activationCode - License code
+ * @returns {Promise<boolean>} Activation success
+ */
+async function activate(activationCode) {
+    try {
+        return await invoke('activate', { activationCode });
+    } catch (error) {
+        console.error('Failed to activate:', error);
+        throw error;
+    }
+}
+
+/**
+ * Check activation status
+ * @returns {Promise<Object>} Activation info
+ */
+async function checkActivation() {
+    try {
+        return await invoke('check_activation');
+    } catch (error) {
+        console.error('Failed to check activation:', error);
+        throw error;
+    }
+}
+
+// ============================================
+// TikTok Module
+// ============================================
+
+/**
+ * Parse video from URL
+ * @param {string} url - TikTok video URL
+ * @returns {Promise<Object>} Video info
+ */
+async function parseVideo(url) {
+    try {
+        return await invoke('parse_video', { url });
+    } catch (error) {
+        console.error('Failed to parse video:', error);
+        throw error;
+    }
+}
+
+/**
+ * Get user info
+ * @param {string} username - TikTok username
+ * @returns {Promise<Object>} User info
+ */
+async function getUserInfo(username) {
+    try {
+        return await invoke('get_user_info', { username });
+    } catch (error) {
+        console.error('Failed to get user info:', error);
+        throw error;
+    }
+}
+
+/**
+ * Check if user is live
+ * @param {string} userId - TikTok user ID
+ * @returns {Promise<boolean>} Is live
+ */
+async function checkLiveStatus(userId) {
+    try {
+        return await invoke('check_live_status', { userId });
+    } catch (error) {
+        console.error('Failed to check live status:', error);
+        throw error;
+    }
+}
+
+// ============================================
+// Download Module
+// ============================================
+
+/**
+ * Download single video
+ * @param {string} url - Video URL
+ * @param {string} videoId - Video ID
+ * @param {string} title - Video title
+ * @param {string} savePath - Save directory
+ * @returns {Promise<string>} File path
+ */
+async function downloadVideo(url, videoId, title, savePath) {
+    try {
+        return await invoke('download_video', { url, videoId, title, savePath });
+    } catch (error) {
+        console.error('Failed to download video:', error);
+        throw error;
+    }
+}
+
+/**
+ * Batch download videos
+ * @param {string[]} urls - Array of video URLs
+ * @param {string} savePath - Save directory
+ * @returns {Promise<string[]>} Array of file paths
+ */
+async function batchDownload(urls, savePath) {
+    try {
+        return await invoke('batch_download', { urls, savePath });
+    } catch (error) {
+        console.error('Failed to batch download:', error);
+        throw error;
+    }
+}
+
+// ============================================
+// Recorder Module
+// ============================================
+
+/**
+ * Start recording
+ * @param {string} userId - User ID
+ * @param {string} liveUrl - Live stream URL
+ * @param {string} savePath - Save directory
+ * @param {number} maxDuration - Max duration in seconds (0 = unlimited)
+ */
+async function startRecording(userId, liveUrl, savePath, maxDuration) {
+    try {
+        return await invoke('start_recording', { userId, liveUrl, savePath, maxDuration });
+    } catch (error) {
+        console.error('Failed to start recording:', error);
+        throw error;
+    }
+}
+
+/**
+ * Stop recording
+ * @param {string} userId - User ID
+ */
+async function stopRecording(userId) {
+    try {
+        return await invoke('stop_recording', { userId });
+    } catch (error) {
+        console.error('Failed to stop recording:', error);
+        throw error;
+    }
+}
+
+/**
+ * Get recording status
+ * @returns {Promise<Object[]>} Array of recording statuses
+ */
+async function getRecordingStatus() {
+    try {
+        return await invoke('get_recording_status');
+    } catch (error) {
+        console.error('Failed to get recording status:', error);
+        throw error;
+    }
+}
+
+// ============================================
+// Config Module
+// ============================================
+
+/**
+ * Get app config
+ * @returns {Promise<Object>} App config
+ */
+async function getConfig() {
+    try {
+        return await invoke('get_config');
+    } catch (error) {
+        console.error('Failed to get config:', error);
+        throw error;
+    }
+}
+
+/**
+ * Save app config
+ * @param {Object} config - App config
+ */
+async function saveConfig(config) {
+    try {
+        return await invoke('save_config', { config });
+    } catch (error) {
+        console.error('Failed to save config:', error);
+        throw error;
+    }
+}
+
+/**
+ * Get monitor list
+ * @returns {Promise<Object[]>} Array of monitored users
+ */
+async function getMonitorList() {
+    try {
+        return await invoke('get_monitor_list');
+    } catch (error) {
+        console.error('Failed to get monitor list:', error);
+        throw error;
+    }
+}
+
+/**
+ * Save monitor list
+ * @param {Object[]} list - Array of monitored users
+ */
+async function saveMonitorList(list) {
+    try {
+        return await invoke('save_monitor_list', { list });
+    } catch (error) {
+        console.error('Failed to save monitor list:', error);
+        throw error;
+    }
+}
+
+// Export all functions
+window.tiktokApp = {
+    // Auth
+    getMachineCode,
+    activate,
+    checkActivation,
+    // TikTok
+    parseVideo,
+    getUserInfo,
+    checkLiveStatus,
+    // Download
+    downloadVideo,
+    batchDownload,
+    // Recorder
+    startRecording,
+    stopRecording,
+    getRecordingStatus,
+    // Config
+    getConfig,
+    saveConfig,
+    getMonitorList,
+    saveMonitorList,
+};
+
 // TikTok Downloader Pro - Frontend Application
 
 // Initialize application when DOM is ready
