@@ -15,8 +15,9 @@ pub fn run() {
         ])
         .setup(|app| {
             log::info!("Application setup complete");
-            let window = app.get_webview_window("main").unwrap();
-            window.set_title("TikTok Downloader Pro").ok();
+            if let Some(window) = app.get_webview_window("main") {
+                window.set_title("TikTok Downloader Pro").ok();
+            }
             Ok(())
         })
         .run(tauri::generate_context!())

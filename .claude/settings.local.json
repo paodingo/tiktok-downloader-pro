@@ -5,7 +5,13 @@
       "WebFetch(domain:github.com)",
       "Bash(start mockup.html)",
       "Bash(git -C \"D:\\\\code\\\\tiktokDownloads\" log --oneline -5)",
-      "Bash(git -C \"D:\\\\code\\\\tiktokDownloads\" status)"
+      "Bash(git -C \"D:\\\\code\\\\tiktokDownloads\" status)",
+      "Bash(cargo check:*)",
+      "Bash(where cargo:*)",
+      "Bash(cmd.exe /c \"cargo --version\")",
+      "Bash(powershell.exe -Command \"cargo --version\")",
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)"
     ]
   }
 }

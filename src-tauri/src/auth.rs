@@ -10,12 +10,12 @@ pub struct ActivationInfo {
     pub expire_date: Option<String>,
 }
 
-fn get_config_dir() -> PathBuf {
+fn get_config_dir() -> Result<PathBuf, String> {
     let dir = dirs::config_dir()
         .unwrap_or_else(|| PathBuf::from("."))
         .join("tiktok-downloader");
-    fs::create_dir_all(&dir).ok();
-    dir
+    fs::create_dir_all(&dir).map_err(|e| format!("Failed to create config directory: {}", e))?;
+    Ok(dir)
 }
 
 fn get_machine_id() -> String {
@@ -76,7 +76,7 @@ pub fn activate(activation_code: String) -> Result<bool, String> {
             expire_date: Some("2025-12-31".to_string()),
         };
 
-        let path = get_config_dir().join("activation.json");
+        let path = get_config_dir()?.join("activation.json");
         let json = serde_json::to_string_pretty(&info).map_err(|e| e.to_string())?;
         fs::write(path, json).map_err(|e| e.to_string())?;
 
@@ -88,7 +88,7 @@ pub fn activate(activation_code: String) -> Result<bool, String> {
 
 #[tauri::command]
 pub fn check_activation() -> Result<ActivationInfo, String> {
-    let path = get_config_dir().join("activation.json");
+    let path = get_config_dir()?.join("activation.json");
 
     if path.exists() {
         let content = fs::read_to_string(path).map_err(|e| e.to_string())?;
