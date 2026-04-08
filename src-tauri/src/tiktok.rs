@@ -1,5 +1,17 @@
 use serde::{Deserialize, Serialize};
 use reqwest::Client;
+use lazy_static::lazy_static;
+use std::sync::Mutex;
+
+lazy_static! {
+    static ref HTTP_CLIENT: Mutex<Client> = Mutex::new(
+        Client::builder()
+            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+            .timeout(std::time::Duration::from_secs(30))
+            .build()
+            .expect("Failed to create HTTP client - check network configuration")
+    );
+}
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct VideoInfo {
@@ -25,18 +37,16 @@ pub struct UserInfo {
 }
 
 pub struct TikTokParser {
-    client: Client,
+    // Uses global HTTP_CLIENT instead of per-instance client
 }
 
 impl TikTokParser {
     pub fn new() -> Self {
-        let client = Client::builder()
-            .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
-            .timeout(std::time::Duration::from_secs(30))
-            .build()
-            .unwrap();
+        Self {}
+    }
 
-        Self { client }
+    fn get_client(&self) -> std::sync::MutexGuard<'static, Client> {
+        HTTP_CLIENT.lock().expect("Failed to lock HTTP client")
     }
 
     pub async fn parse_video_url(&self, url: &str) -> Result<VideoInfo, String> {
@@ -50,7 +60,8 @@ impl TikTokParser {
             urlencoding::encode(url)
         );
 
-        let response = self.client
+        let client = self.get_client();
+        let response = client
             .get(&api_url)
             .header("Referer", "https://www.tiktok.com/")
             .send()
@@ -143,7 +154,8 @@ impl TikTokParser {
     pub async fn get_user_info(&self, username: &str) -> Result<UserInfo, String> {
         let url = format!("https://www.tiktok.com/@{}", username);
 
-        let response = self.client
+        let client = self.get_client();
+        let response = client
             .get(&url)
             .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
             .send()
