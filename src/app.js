@@ -114,34 +114,67 @@ function addUserToMonitorList(userId) {
 
   const listItem = document.createElement('div');
   listItem.className = 'list-item';
-  listItem.innerHTML = `
-    <div class="checkbox checked"></div>
-    <div class="user-cell">
-      <div class="avatar">${userId.charAt(0).toUpperCase()}</div>
-      <div class="user-info">
-        <span class="user-name">${userId}</span>
-        <span class="user-id">${userId}</span>
-      </div>
-    </div>
-    <div>
-      <span class="status-badge offline">
-        <span class="status-dot"></span>
-        未开播
-      </span>
-    </div>
-    <div class="duration-badge">不限</div>
-    <div class="duration-badge">--:--</div>
-    <div class="action-btns">
-      <button class="btn-icon">▶️</button>
-      <button class="btn-icon">🔄</button>
-      <button class="btn-icon">🗑️</button>
-    </div>
+
+  // Use safe DOM creation to prevent XSS
+  const checkbox = document.createElement('div');
+  checkbox.className = 'checkbox checked';
+
+  const userCell = document.createElement('div');
+  userCell.className = 'user-cell';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.textContent = userId.charAt(0).toUpperCase();
+
+  const userInfo = document.createElement('div');
+  userInfo.className = 'user-info';
+
+  const userName = document.createElement('span');
+  userName.className = 'user-name';
+  userName.textContent = userId;
+
+  const userIdSpan = document.createElement('span');
+  userIdSpan.className = 'user-id';
+  userIdSpan.textContent = userId;
+
+  userInfo.appendChild(userName);
+  userInfo.appendChild(userIdSpan);
+  userCell.appendChild(avatar);
+  userCell.appendChild(userInfo);
+
+  const statusDiv = document.createElement('div');
+  const statusBadge = document.createElement('span');
+  statusBadge.className = 'status-badge offline';
+  statusBadge.innerHTML = '<span class="status-dot"></span>未开播';
+  statusDiv.appendChild(statusBadge);
+
+  const durationBadge1 = document.createElement('div');
+  durationBadge1.className = 'duration-badge';
+  durationBadge1.textContent = '不限';
+
+  const durationBadge2 = document.createElement('div');
+  durationBadge2.className = 'duration-badge';
+  durationBadge2.textContent = '--:--';
+
+  const actionBtns = document.createElement('div');
+  actionBtns.className = 'action-btns';
+  actionBtns.innerHTML = `
+    <button class="btn-icon">▶️</button>
+    <button class="btn-icon">🔄</button>
+    <button class="btn-icon">🗑️</button>
   `;
 
+  listItem.appendChild(checkbox);
+  listItem.appendChild(userCell);
+  listItem.appendChild(statusDiv);
+  listItem.appendChild(durationBadge1);
+  listItem.appendChild(durationBadge2);
+  listItem.appendChild(actionBtns);
+
   // Initialize checkbox and buttons for new item
-  const checkbox = listItem.querySelector('.checkbox');
-  checkbox.addEventListener('click', () => {
-    checkbox.classList.toggle('checked');
+  const checkboxEl = listItem.querySelector('.checkbox');
+  checkboxEl.addEventListener('click', () => {
+    checkboxEl.classList.toggle('checked');
   });
 
   monitorList.appendChild(listItem);

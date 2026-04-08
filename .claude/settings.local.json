@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "Bash(start mockup.html)",
+      "Bash(git -C \"D:\\\\code\\\\tiktokDownloads\" log --oneline -5)",
+      "Bash(git -C \"D:\\\\code\\\\tiktokDownloads\" status)"
+    ]
+  }
+}

@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Downloader Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a25;
+      --bg-card: #16161f;
+      --accent: #ff4757;
+      --accent-glow: rgba(255, 71, 87, 0.3);
+      --accent-secondary: #5352ed;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0b0;
+      --text-muted: #606070;
+      --border: rgba(255, 255, 255, 0.08);
+      --success: #2ed573;
+      --warning: #ffa502;
+      --gradient-start: #ff4757;
+      --gradient-end: #5352ed;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background effects */
+    .bg-effect {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-gradient {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      filter: blur(150px);
+      opacity: 0.15;
+    }
+
+    .bg-gradient-1 {
+      top: -200px;
+      right: -100px;
+      background: var(--accent);
+    }
+
+    .bg-gradient-2 {
+      bottom: -200px;
+      left: -100px;
+      background: var(--accent-secondary);
+    }
+
+    .noise-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+    }
+
+    /* Main layout */
+    .app {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px;
+      margin-bottom: 32px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(255, 71, 87, 0.15), rgba(83, 82, 237, 0.15));
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      padding: 32px;
+      overflow-y: auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      color: white;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card);
+    }
+
+    /* Stats cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .stat-icon.recording {
+      background: rgba(255, 71, 87, 0.15);
+    }
+
+    .stat-icon.downloaded {
+      background: rgba(46, 213, 115, 0.15);
+    }
+
+    .stat-icon.pending {
+      background: rgba(255, 165, 2, 0.15);
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Content section */
+    .section {
+      margin-bottom: 32px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* Live monitoring list */
+    .monitor-list {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .list-header {
+      display: grid;
+      grid-template-columns: 40px 1fr 120px 120px 100px 100px;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--bg-tertiary);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .list-item {
+      display: grid;
+      grid-template-columns: 40px 1fr 120px 120px 100px 100px;
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      transition: background 0.2s ease;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-item:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .user-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .user-id {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-badge.live {
+      background: rgba(255, 71, 87, 0.15);
+      color: var(--accent);
+    }
+
+    .status-badge.offline {
+      background: rgba(160, 160, 176, 0.15);
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-badge.live .status-dot {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .duration-badge {
+      background: var(--bg-tertiary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    .btn-icon.recording {
+      background: rgba(255, 71, 87, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Add user form */
+    .add-user-form {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Checkbox */
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .checkbox.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Settings panel (hidden by default, shown on click) */
+    .settings-panel {
+      display: none;
+    }
+
+    .settings-panel.active {
+      display: block;
+    }
+
+    /* Settings content */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .settings-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .settings-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .settings-row {
+      margin-bottom: 16px;
+    }
+
+    .settings-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .settings-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .settings-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .settings-select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Recording indicator */
+    .recording-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(255, 71, 87, 0.15);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .recording-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    /* Mockup tabs */
+    .mockup-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .mockup-tab {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    .mockup-tab.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* Download page mockup */
+    .download-content {
+      display: none;
+    }
+
+    .download-content.active {
+      display: block;
+    }
+
+    .link-input-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .video-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .video-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    .video-thumb {
+      width: 100%;
+      aspect-ratio: 9/16;
+      background: linear-gradient(135deg, #2a2a3a, #1a1a25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .video-duration {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .video-info {
+      padding: 12px;
+    }
+
+    .video-title {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Active view */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Bottom status bar */
+    .status-bar {
+      position: fixed;
+      bottom: 0;
+      left: 240px;
+      right: 0;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 12px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot.green {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .main-with-status {
+      padding-bottom: 60px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-effect">
+    <div class="bg-gradient bg-gradient-1"></div>
+    <div class="bg-gradient bg-gradient-2"></div>
+    <div class="noise-overlay"></div>
+  </div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">📱</div>
+        <span class="logo-text">TikTok Pro</span>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-item active" onclick="showView('live')">
+          <span class="nav-icon">🔴</span>
+          <span class="nav-label">直播监控</span>
+        </div>
+        <div class="nav-item" onclick="showView('download')">
+          <span class="nav-icon">⬇️</span>
+          <span class="nav-label">视频下载</span>
+        </div>
+        <div class="nav-item" onclick="showView('settings')">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">设置</span>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main main-with-status">
+      <!-- Live Monitoring View -->
+      <div class="view active" id="view-live">
+        <div class="header">
+          <h1 class="page-title">直播监控</h1>
+          <div class="header-actions">
+            <button class="btn btn-secondary">
+              <span>⚡</span> 批量检查
+            </button>
+            <button class="btn btn-primary">
+              <span>+</span> 添加用户
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon recording">🔴</div>
+            <div class="stat-value">2</div>
+            <div class="stat-label">正在录制</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon downloaded">✅</div>
+            <div class="stat-value">128</div>
+            <div class="stat-label">今日下载</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon pending">⏳</div>
+            <div class="stat-value">5</div>
+            <div class="stat-label">等待中</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(160, 160, 176, 0.15);">👥</div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">监控用户</div>
+          </div>
+        </div>
+
+        <!-- Add User Form -->
+        <div class="add-user-form">
+          <input type="text" class="input" placeholder="输入 TikTok 用户ID 或主页链接...">
+          <select class="input" style="width: 160px;">
+            <option>录制时长: 不限</option>
+            <option>30 分钟</option>
+            <option>1 小时</option>
+            <option>2 小时</option>
+            <option>4 小时</option>
+          </select>
+          <button class="btn btn-primary">添加到监控</button>
+        </div>
+
+        <!-- Monitor List -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">监控列表</h2>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">全选</button>
+              <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">批量删除</button>
+            </div>
+          </div>
+
+          <div class="monitor-list">
+            <div class="list-header">
+              <div></div>
+              <div>用户</div>
+              <div>状态</div>
+              <div>录制时长</div>
+              <div>预计结束</div>
+              <div>操作</div>
+            </div>
+
+            <div class="list-item">
+              <div class="checkbox checked"></div>
+              <div class="user-cell">
+                <div class="avatar">小</div>
+                <div class="user-info">
+                  <span class="user-name">小红书测评</span>
+                  <span class="user-id">xiaohongshu_test</span>
+                </div>
+              </div>
+              <div>
+                <span class="status-badge live">
+                  <span class="status-dot"></span>
+                  直播中
+                </span>
+              </div>
+              <div class="duration-badge">00:45:30</div>
+              <div class="duration-badge">01:14:30</div>
+              <div class="action-btns">
+                <button class="btn-icon recording">⏹️</button>
+                <button class="btn-icon">🗑️</button>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="checkbox checked"></div>
+              <div class="user-cell">
+                <div class="avatar">科</div>
+                <div class="user-info">
+                  <span class="user-name">科技圈</span>
+                  <span class="user-id">kejiquan</span>
+                </div>
+              </div>
+              <div>
+                <span class="status-badge live">
+                  <span class="status-dot"></span>
+                  直播中
+                </span>
+              </div>
+              <div class="duration-badge">01:23:10</div>
+              <div class="duration-badge">00:36:50</div>
+              <div class="action-btns">
+                <button class="btn-icon recording">⏹️</button>
+                <button class="btn-icon">🗑️</button>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="checkbox"></div>
+              <div class="user-cell">
+                <div class="avatar">美</div>
+                <div class="user-info">
+                  <span class="user-name">美妆教程</span>
+                  <span class="user-id">beauty_tutorial</span>
+                </div>
+              </div>
+              <div>
+                <span class="status-badge offline">
+                  <span class="status-dot"></span>
+                  未开播
+                </span>
+              </div>
+              <div class="duration-badge">2 小时</div>
+              <div class="duration-badge">--:--</div>
+              <div class="action-btns">
+                <button class="btn-icon">▶️</button>
+                <button class="btn-icon">🔄</button>
+                <button class="btn-icon">🗑️</button>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="checkbox"></div>
+              <div class="user-cell">
+                <div class="avatar">游</div>
+                <div class="user-info">
+                  <span class="user-name">游戏实况</span>
+                  <span class="user-id">gaming_live</span>
+                </div>
+              </div>
+              <div>
+                <span class="status-badge offline">
+                  <span class="status-dot"></span>
+                  未开播
+                </span>
+              </div>
+              <div class="duration-badge">4 小时</div>
+              <div class="duration-badge">--:--</div>
+              <div class="action-btns">
+                <button class="btn-icon">▶️</button>
+                <button class="btn-icon">🔄</button>
+                <button class="btn-icon">🗑️</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download View -->
+      <div class="view" id="view-download">
+        <div class="header">
+          <h1 class="page-title">视频下载</h1>
+          <div class="header-actions">
+            <button class="btn btn-secondary">📂 选择保存位置</button>
+            <button class="btn btn-primary">⬇️ 批量下载</button>
+          </div>
+        </div>
+
+        <!-- Link Input -->
+        <div class="link-input-row">
+          <input type="text" class="input" placeholder="粘贴 TikTok 视频链接...">
+          <button class="btn btn-primary">解析</button>
+        </div>
+
+        <!-- Video Grid -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">我的视频库</h2>
+            <div style="display: flex; gap: 8px;">
+              <select class="settings-select" style="width: auto;">
+                <option>全部用户</option>
+                <option>小红书测评</option>
+                <option>科技圈</option>
+              </select>
+              <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">全选</button>
+              <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">批量下载</button>
+            </div>
+          </div>
+
+          <div class="video-grid">
+            <div class="video-card">
+              <div class="video-thumb">
+                <span style="font-size: 40px; opacity: 0.3;">🎬</span>
+                <span class="video-duration">01:23</span>
+              </div>
+              <div class="video-info">
+                <div class="video-title">今天给大家分享一个超级好用的技巧</div>
+                <div class="video-meta">
+                  <span>小红书测评</span>
+                  <span>2024-01-15</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="video-card">
+              <div class="video-thumb">
+                <span style="font-size: 40px; opacity: 0.3;">🎬</span>
+                <span class="video-duration">00:45</span>
+              </div>
+              <div class="video-info">
+                <div class="video-title">这个方法99%的人都不知道</div>
+                <div class="video-meta">
+                  <span>科技圈</span>
+                  <span>2024-01-14</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="video-card">
+              <div class="video-thumb">
+                <span style="font-size: 40px; opacity: 0.3;">🎬</span>
+                <span class="video-duration">02:10</span>
+              </div>
+              <div class="video-info">
+                <div class="video-title">开箱测评：最新款手机到底值不值</div>
+                <div class="video-meta">
+                  <span>科技圈</span>
+                  <span>2024-01-13</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="video-card">
+              <div class="video-thumb">
+                <span style="font-size: 40px; opacity: 0.3;">🎬</span>
+                <span class="video-duration">00:58</span>
+              </div>
+              <div class="video-info">
+                <div class="video-title">护肤步骤详解，看完就会</div>
+                <div class="video-meta">
+                  <span>美妆教程</span>
+                  <span>2024-01-12</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings View -->
+      <div class="view" id="view-settings">
+        <div class="header">
+          <h1 class="page-title">设置</h1>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="settings-title">🌐 网络设置</div>
+            <div class="settings-row">
+              <label class="settings-label">代理类型</label>
+              <select class="settings-select">
+                <option>不使用代理</option>
+                <option>HTTP 代理</option>
+                <option>SOCKS5 代理</option>
+                <option>系统代理</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">代理地址</label>
+              <input type="text" class="settings-input" placeholder="127.0.0.1:7890">
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">代理用户名（可选）</label>
+              <input type="text" class="settings-input" placeholder="留空则无需认证">
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">代理密码（可选）</label>
+              <input type="password" class="settings-input" placeholder="留空则无需认证">
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-title">⬇️ 下载设置</div>
+            <div class="settings-row">
+              <label class="settings-label">默认保存路径</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" class="settings-input" value="D:\TikTokDownloads" readonly>
+                <button class="btn btn-secondary">浏览</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">视频分辨率</label>
+              <select class="settings-select">
+                <option>原画 (1080p)</option>
+                <option>高清 (720p)</option>
+                <option>标清 (480p)</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">同时下载数</label>
+              <select class="settings-select">
+                <option>3</option>
+                <option selected>5</option>
+                <option>10</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-title">🔴 直播录制设置</div>
+            <div class="settings-row">
+              <label class="settings-label">同时录制数</label>
+              <select class="settings-select">
+                <option>1</option>
+                <option>3</option>
+                <option selected>5</option>
+                <option>10</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">录制完成后自动检查</label>
+              <select class="settings-select">
+                <option>是</option>
+                <option>否</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">空闲多久停止录制</label>
+              <select class="settings-select">
+                <option>10 分钟无互动</option>
+                <option selected>30 分钟无互动</option>
+                <option>1 小时无互动</option>
+                <option>从不停止</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-title">🔐 授权设置</div>
+            <div class="settings-row">
+              <label class="settings-label">软件状态</label>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: rgba(46, 213, 115, 0.1); border-radius: 8px; border: 1px solid rgba(46, 213, 115, 0.3);">
+                <span style="color: var(--success);">✓ 已激活</span>
+                <span style="color: var(--text-muted); font-size: 12px;">有效期至：2025-12-31</span>
+              </div>
+            </div>
+            <div class="settings-row">
+              <label class="settings-label">机器码</label>
+              <input type="text" class="settings-input" value="A1B2C3D4-E5F6-G7H8-I9J0-K1L2M3N4O5P6" readonly>
+            </div>
+            <div class="settings-row">
+              <button class="btn btn-secondary" style="width: 100%;">更换激活码</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-left">
+      <div class="connection-status">
+        <span class="status-dot green"></span>
+        <span>代理已连接</span>
+      </div>
+      <span>|</span>
+      <span>同时录制: 2/5</span>
+      <span>|</span>
+      <span>下载队列: 3</span>
+    </div>
+    <div class="status-right">
+      <span>v1.0.0</span>
+    </div>
+  </div>
+
+  <script>
+    function showView(viewName) {
+      // Hide all views
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+
+      // Show selected view
+      document.getElementById('view-' + viewName).classList.add('active');
+
+      // Update nav
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+    }
+  </script>
+</body>
+</html>
