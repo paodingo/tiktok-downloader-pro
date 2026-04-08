@@ -4,6 +4,7 @@ mod auth;
 mod config;
 mod download;
 mod tiktok;
+mod recorder;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -23,7 +24,10 @@ pub fn run() {
             tiktok::get_user_info,
             tiktok::check_live_status,
             download::download_video,
-            download::batch_download
+            download::batch_download,
+            recorder::start_recording,
+            recorder::stop_recording,
+            recorder::get_recording_status
         ])
         .setup(|app| {
             log::info!("Application setup complete");
