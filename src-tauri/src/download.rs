@@ -1,6 +1,4 @@
 use serde::{Deserialize, Serialize};
-use std::fs::File;
-use std::io::Write;
 use std::path::Path;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -42,7 +40,10 @@ impl DownloadManager {
         let file_path = save_dir.join(&filename);
 
         // 下载文件
-        let client = reqwest::Client::new();
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(300))
+            .build()
+            .map_err(|e| format!("Client build failed: {}", e))?;
         let response = client
             .get(url)
             .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
@@ -54,14 +55,15 @@ impl DownloadManager {
         let mut downloaded: u64 = 0;
 
         // 创建文件
-        let mut file = File::create(&file_path).map_err(|e| format!("Create file failed: {}", e))?;
+        let mut file = tokio::fs::File::create(&file_path).await.map_err(|e| format!("Create file failed: {}", e))?;
 
         let mut stream = response.bytes_stream();
 
         use futures::stream::StreamExt;
         while let Some(chunk) = stream.next().await {
             let chunk = chunk.map_err(|e| format!("Read chunk failed: {}", e))?;
-            file.write_all(&chunk).map_err(|e| format!("Write file failed: {}", e))?;
+            use tokio::io::AsyncWriteExt;
+            file.write_all(&chunk).await.map_err(|e| format!("Write file failed: {}", e))?;
             downloaded += chunk.len() as u64;
 
             // 打印进度
