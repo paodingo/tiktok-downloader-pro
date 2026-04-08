@@ -1,6 +1,7 @@
 use tauri::Manager;
 
 mod auth;
+mod config;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -11,7 +12,11 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             auth::get_machine_code,
             auth::activate,
-            auth::check_activation
+            auth::check_activation,
+            config::get_config,
+            config::save_config,
+            config::get_monitor_list,
+            config::save_monitor_list
         ])
         .setup(|app| {
             log::info!("Application setup complete");
