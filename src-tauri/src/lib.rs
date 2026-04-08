@@ -1,12 +1,18 @@
 use tauri::Manager;
 
+mod auth;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![])
+        .invoke_handler(tauri::generate_handler![
+            auth::get_machine_code,
+            auth::activate,
+            auth::check_activation
+        ])
         .setup(|app| {
             log::info!("Application setup complete");
             let window = app.get_webview_window("main").unwrap();
