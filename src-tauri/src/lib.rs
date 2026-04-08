@@ -2,6 +2,7 @@ use tauri::Manager;
 
 mod auth;
 mod config;
+mod tiktok;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -16,7 +17,10 @@ pub fn run() {
             config::get_config,
             config::save_config,
             config::get_monitor_list,
-            config::save_monitor_list
+            config::save_monitor_list,
+            tiktok::parse_video,
+            tiktok::get_user_info,
+            tiktok::check_live_status
         ])
         .setup(|app| {
             log::info!("Application setup complete");
